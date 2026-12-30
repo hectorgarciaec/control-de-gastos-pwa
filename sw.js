@@ -1,4 +1,4 @@
-const CACHE_NAME = 'control-gastos-v1.1.0';
+const CACHE_NAME = 'control-gastos-v2.0.0';
 const CORE_ASSETS = [
   './',
   './index.html',
