@@ -1,12 +1,12 @@
 {
-  "name": "Control de Gastos — Héctor y Gabriela",
+  "name": "Control de Gastos",
   "short_name": "Control Gastos",
-  "description": "PWA en vivo para control financiero personal (Bolivariano / Pichincha) conectada a Google Sheets y Apps Script.",
+  "description": "Control financiero en vivo de Banco Bolivariano (ciclos salariales, Saldo del Mes y Saldo Histórico).",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b1220",
-  "theme_color": "#0f172a",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
   "orientation": "portrait-primary",
   "lang": "es-EC",
   "icons": [
