@@ -18,68 +18,38 @@
   <script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
-  <!-- Banner de actualización en vivo -->
   <div id="updateBanner" class="update-banner hidden">
     <span>Nueva versión disponible en vivo</span>
     <button id="btnReloadApp" type="button" class="banner-btn">Actualizar</button>
   </div>
 
-  <!-- Pantalla de Login (exactamente estilo Lista de Compras) -->
+  <!-- Login -->
   <section id="authScreen" class="login-screen">
     <div class="login-inner">
       <div class="app-icon-lg">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="2" y="5" width="20" height="14" rx="3"/>
-          <path d="M2 10h20"/>
-          <path d="M6 15h4"/>
+          <rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><path d="M6 15h4"/>
         </svg>
       </div>
-
       <h1 class="login-title">Control de Gastos</h1>
       <p class="login-subtitle">
-        Controla tu sueldo del ciclo mensual en Banco Bolivariano con doble saldo en vivo desde Google Sheets.
+        Controla tu sueldo del ciclo mensual en Banco Bolivariano con doble saldo, gráficos y clasificación editable en vivo.
       </p>
-
       <div class="feature-list">
         <div class="feature-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
-            </svg>
-          </div>
-          <div>
-            <p class="feature-title">Ciclo salarial real</p>
-            <p class="feature-desc">Inicia con tu pago de fin de mes e incluye la quincena de $300.</p>
-          </div>
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></div>
+          <div><p class="feature-title">Ciclo salarial exacto</p><p class="feature-desc">Separa por fecha y hora exacta del pago de fin de mes.</p></div>
         </div>
-
         <div class="feature-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-            </svg>
-          </div>
-          <div>
-            <p class="feature-title">Dos saldos en vivo</p>
-            <p class="feature-desc">Saldo del Mes independiente y Saldo Histórico que cuadra con tu banco.</p>
-          </div>
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+          <div><p class="feature-title">Dos saldos + gráficos</p><p class="feature-desc">Saldo del Mes, Saldo Banco y anillos de ingresos/egresos.</p></div>
         </div>
-
         <div class="feature-card">
-          <div class="feature-icon">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
-            </svg>
-          </div>
-          <div>
-            <p class="feature-title">Actualización automática</p>
-            <p class="feature-desc">Se actualiza sola desde la web sin desinstalar ni reinstalar.</p>
-          </div>
+          <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></div>
+          <div><p class="feature-title">Auto-actualización en vivo</p><p class="feature-desc">Se actualiza sola sin tocar botones ni reinstalar.</p></div>
         </div>
       </div>
-
       <div id="authError" class="error-box hidden"></div>
-
       <button id="btnGoogleLogin" type="button" class="google-cta">
         <svg class="google-g" viewBox="0 0 24 24">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
@@ -89,25 +59,18 @@
         </svg>
         <span>Continuar con Google</span>
       </button>
-
       <div id="gisButtonWrap" class="gis-wrap"></div>
-
-      <button id="btnInstallLogin" type="button" class="install-link hidden">
-        Instalar aplicación en este celular
-      </button>
+      <button id="btnInstallLogin" type="button" class="install-link hidden">Instalar aplicación en este celular</button>
     </div>
-
     <p class="login-footer">Tus datos se guardan exclusivamente en tu Google Drive.</p>
   </section>
 
-  <!-- App Principal -->
+  <!-- App Shell -->
   <div id="appShell" class="app-shell hidden">
     <header class="app-header">
       <div class="header-left">
         <div class="header-icon">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/>
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/></svg>
         </div>
         <div>
           <h1 class="header-title">Control de Gastos</h1>
@@ -115,24 +78,25 @@
         </div>
       </div>
       <div class="header-actions">
-        <button id="btnInstall" type="button" class="icon-btn hidden" title="Instalar app" aria-label="Instalar app">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>
-          </svg>
+        <button id="btnInstall" type="button" class="icon-btn hidden" title="Instalar" aria-label="Instalar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
         </button>
-        <button id="btnRefresh" type="button" class="icon-btn" title="Actualizar" aria-label="Actualizar">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/>
-          </svg>
+        <button id="btnRefresh" type="button" class="icon-btn" title="Sincronizar ahora" aria-label="Sincronizar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
         </button>
       </div>
     </header>
 
     <main class="app-main">
-      <!-- TAB: Ciclo actual -->
+      <!-- TAB: Ciclo -->
       <section id="tab-resumen" class="tab-panel">
         <div class="cycle-picker-row">
           <select id="filterCycle" class="pill-select" aria-label="Seleccionar ciclo"></select>
+        </div>
+
+        <div id="negBalanceWarn" class="warn-card hidden">
+          <strong>Saldo bancario negativo detectado.</strong>
+          <span>Faltan ingresos/depósitos por registrar (Nov/Dic 2026). Sube tu extracto <code>11.26.xls</code> a Drive para cuadrar automáticamente.</span>
         </div>
 
         <div class="hero-card">
@@ -146,41 +110,49 @@
               <p id="kpiSaldoHistorico" class="hero-hist-val">$0.00</p>
             </div>
           </div>
-
           <div class="hero-progress-wrap">
-            <div class="hero-progress-track">
-              <div id="heroProgressBar" class="hero-progress-fill" style="width:0%"></div>
-            </div>
-            <p id="heroProgressText" class="hero-progress-meta">0% del ingreso gastado</p>
+            <div class="hero-progress-track"><div id="heroProgressBar" class="hero-progress-fill" style="width:0%"></div></div>
+            <p id="heroProgressText" class="hero-progress-meta">0% de tus ingresos utilizados</p>
           </div>
-
           <div class="hero-stats">
-            <div class="hero-stat">
-              <span class="dot in"></span>
-              <span>Ingresos</span>
-              <strong id="kpiIngresos">$0.00</strong>
-            </div>
-            <div class="hero-stat">
-              <span class="dot out"></span>
-              <span>Egresos</span>
-              <strong id="kpiEgresos">$0.00</strong>
-            </div>
+            <div class="hero-stat"><span class="dot in"></span><span>Ingresos</span><strong id="kpiIngresos">$0.00</strong></div>
+            <div class="hero-stat"><span class="dot out"></span><span>Egresos</span><strong id="kpiEgresos">$0.00</strong></div>
           </div>
         </div>
 
         <div class="search-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-          </svg>
-          <input id="filterSearch" type="search" placeholder="Buscar comercio, categoría o medio...">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="filterSearch" type="search" placeholder="Buscar comercio, clasificación o medio...">
         </div>
 
         <div class="section-head">
-          <h2>Movimientos</h2>
+          <h2>Movimientos <span class="hint-inline">(toca para clasificar)</span></h2>
           <span id="txCountLabel" class="muted-sm">0</span>
         </div>
-
         <div id="txList" class="card-list"></div>
+      </section>
+
+      <!-- TAB: Gráficos -->
+      <section id="tab-graficos" class="tab-panel hidden">
+        <div class="section-head">
+          <h2>Gráficos del ciclo</h2>
+          <span id="chartCycleLabel" class="muted-sm"></span>
+        </div>
+
+        <div class="chart-card">
+          <h3>Ingresos vs Egresos</h3>
+          <div id="chartInOut" class="donut-wrap"></div>
+        </div>
+
+        <div class="chart-card">
+          <h3>Distribución de Ingresos</h3>
+          <div id="chartIngresos" class="donut-wrap"></div>
+        </div>
+
+        <div class="chart-card">
+          <h3>Distribución de Egresos</h3>
+          <div id="chartEgresos" class="donut-wrap"></div>
+        </div>
       </section>
 
       <!-- TAB: Ciclos -->
@@ -189,7 +161,7 @@
           <h2>Ciclos salariales</h2>
           <span id="cyclesCountLabel" class="muted-sm">0</span>
         </div>
-        <p class="section-desc">Toca cualquier ciclo para abrir su detalle con Saldo del Mes y Saldo Histórico.</p>
+        <p class="section-desc">Cada ciclo inicia en la hora exacta del pago de fin de mes e incluye la quincena de $300.</p>
         <div id="cyclesList" class="card-list"></div>
       </section>
 
@@ -202,7 +174,7 @@
         <div id="alertsList" class="card-list"></div>
       </section>
 
-      <!-- TAB: Perfil / Ajustes -->
+      <!-- TAB: Cuenta -->
       <section id="tab-ajustes" class="tab-panel hidden">
         <div class="profile-card">
           <div id="userAvatar" class="avatar">H</div>
@@ -211,59 +183,60 @@
             <p id="userEmail" class="profile-email"></p>
           </div>
         </div>
-
         <div class="menu-card">
           <div class="menu-row">
-            <div>
-              <p class="menu-title">Versión de la app</p>
-              <p id="versionText" class="menu-sub">v2.0.0 • Auto-actualización activa</p>
-            </div>
+            <div><p class="menu-title">Versión de la app</p><p id="versionText" class="menu-sub">v2.1.0 • Auto-actualización activa</p></div>
             <button id="btnCheckUpdate" type="button" class="pill-btn">Buscar</button>
           </div>
           <div class="menu-row">
-            <div>
-              <p class="menu-title">Sincronización en vivo</p>
-              <p id="lastSyncText" class="menu-sub">Conectada a Google Sheets</p>
-            </div>
+            <div><p class="menu-title">Auto-sincronización</p><p id="lastSyncText" class="menu-sub">Cada 60 s y al volver a la app</p></div>
             <button id="btnSyncNow" type="button" class="pill-btn primary">Sincronizar</button>
           </div>
         </div>
-
         <button id="btnLogout" type="button" class="logout-btn">Cerrar sesión</button>
         <p class="hint-center">Login Google OAuth 2.0 unificado — sin configuración por dispositivo.</p>
       </section>
     </main>
 
-    <!-- Barra de navegación inferior nativa -->
+    <!-- Bottom Nav (5 tabs) -->
     <nav class="bottom-nav" role="tablist">
       <button type="button" class="nav-btn active" data-tab="resumen">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
         <span>Ciclo</span>
       </button>
+      <button type="button" class="nav-btn" data-tab="graficos">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/><path d="M22 12A10 10 0 0 0 12 2v10z"/></svg>
+        <span>Gráficos</span>
+      </button>
       <button type="button" class="nav-btn" data-tab="ciclos">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
         <span>Ciclos</span>
       </button>
       <button type="button" class="nav-btn" data-tab="alertas">
         <div class="nav-icon-wrap">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
-          </svg>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
           <span id="alertBadge" class="nav-badge hidden">0</span>
         </div>
         <span>Alertas</span>
       </button>
       <button type="button" class="nav-btn" data-tab="ajustes">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/>
-        </svg>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
         <span>Cuenta</span>
       </button>
     </nav>
+  </div>
+
+  <!-- Modal para editar clasificación -->
+  <div id="catModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3>Clasificar movimiento</h3>
+        <button id="btnCloseModal" type="button" class="modal-close">✕</button>
+      </div>
+      <p id="modalTxInfo" class="modal-sub"></p>
+      <div id="modalCatGrid" class="cat-grid"></div>
+      <p id="modalStatus" class="modal-status"></p>
+    </div>
   </div>
 
   <script src="./app.js"></script>
