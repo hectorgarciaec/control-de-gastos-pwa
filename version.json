@@ -1,5 +1,5 @@
 {
-  "version": "2.1.0",
-  "updatedAt": "2026-12-29T19:50:00-05:00",
-  "notes": "Orden exacto por fecha+hora, auto-actualización en vivo, alerta saldo negativo, 3 gráficos de anillo y clasificación editable."
+  "version": "2.1.1",
+  "updatedAt": "2026-12-29T20:27:00-05:00",
+  "notes": "Selector de ciclos sincronizado dentro de la sección Gráficos."
 }
