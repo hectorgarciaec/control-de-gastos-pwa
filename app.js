@@ -1,19 +1,20 @@
-const APP_VERSION = '2.0.0';
+const APP_VERSION = '2.1.0';
+const AUTO_REFRESH_MS = 60 * 1000;
 
-// Configuración GLOBAL (sin necesidad de guardar nada por dispositivo).
-// Son identificadores públicos (no secretos); la seguridad real está en
-// Google OAuth 2.0 + validación server-side en Apps Script (APP_ALLOWED_EMAILS).
 const DEFAULT_API_URL =
   'https://script.google.com/macros/s/AKfycbz_rLCd0lh90J15FZicH9dxo4O1uukeA1a6QjUxxxtup4pfmoh9Exn1xoIP1CGu4Y7LTQ/exec';
 const DEFAULT_GOOGLE_CLIENT_ID =
   '938805880043-ojng7hm3l678kp4nb6n4m3baps5q5kg3.apps.googleusercontent.com';
 
 const SESSION_KEY = 'cg_google_session_v2';
+const PALETTE = ['#0f766e', '#14b8a6', '#0284c7', '#6366f1', '#f59e0b', '#e11d48', '#8b5cf6', '#10b981', '#ec4899', '#64748b'];
 
 const state = {
   session: loadSession(),
   data: null,
   activeTab: 'resumen',
+  editingTx: null,
+  loading: false,
   deferredPrompt: null,
   swReg: null
 };
@@ -21,18 +22,12 @@ const state = {
 const $ = (id) => document.getElementById(id);
 
 function money(val) {
-  return new Intl.NumberFormat('es-EC', {
-    style: 'currency',
-    currency: 'USD'
-  }).format(Number(val || 0));
+  return new Intl.NumberFormat('es-EC', { style: 'currency', currency: 'USD' }).format(Number(val || 0));
 }
 
 function escapeHtml(s) {
   return String(s || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
 function loadSession() {
@@ -42,9 +37,7 @@ function loadSession() {
     const parsed = JSON.parse(raw);
     if (parsed.exp && Date.now() > parsed.exp * 1000 - 60000) return null;
     return parsed;
-  } catch {
-    return null;
-  }
+  } catch { return null; }
 }
 
 function saveSession(next) {
@@ -55,11 +48,7 @@ function saveSession(next) {
 
 function showError(msg) {
   const el = $('authError');
-  if (!msg) {
-    el.classList.add('hidden');
-    el.textContent = '';
-    return;
-  }
+  if (!msg) { el.classList.add('hidden'); el.textContent = ''; return; }
   el.textContent = msg;
   el.classList.remove('hidden');
 }
@@ -70,10 +59,7 @@ function decodeJwtPayload(token) {
 }
 
 function initGoogleIdentity() {
-  if (!window.google?.accounts?.id) {
-    setTimeout(initGoogleIdentity, 250);
-    return;
-  }
+  if (!window.google?.accounts?.id) { setTimeout(initGoogleIdentity, 250); return; }
   window.google.accounts.id.initialize({
     client_id: DEFAULT_GOOGLE_CLIENT_ID,
     callback: handleCredential,
@@ -94,11 +80,7 @@ function triggerGoogleSignIn() {
       const wrap = $('gisButtonWrap');
       wrap.innerHTML = '';
       window.google.accounts.id.renderButton(wrap, {
-        theme: 'filled_blue',
-        size: 'large',
-        shape: 'pill',
-        text: 'continue_with',
-        width: 300
+        theme: 'filled_blue', size: 'large', shape: 'pill', text: 'continue_with', width: 300
       });
     }
   });
@@ -128,11 +110,8 @@ function enterApp() {
   $('userName').textContent = state.session?.name || 'Héctor';
   $('userEmail').textContent = state.session?.email || '';
   const avatar = $('userAvatar');
-  if (state.session?.picture) {
-    avatar.innerHTML = `<img src="${escapeHtml(state.session.picture)}" alt="">`;
-  } else {
-    avatar.textContent = (state.session?.name || 'H').slice(0, 1).toUpperCase();
-  }
+  if (state.session?.picture) avatar.innerHTML = `<img src="${escapeHtml(state.session.picture)}" alt="">`;
+  else avatar.textContent = (state.session?.name || 'H').slice(0, 1).toUpperCase();
   $('versionText').textContent = `v${APP_VERSION} • Auto-actualización activa`;
 }
 
@@ -144,11 +123,12 @@ function logout() {
   $('gisButtonWrap').innerHTML = '';
 }
 
-async function loadLiveData() {
-  if (!state.session?.idToken) return;
-  $('statusText').textContent = 'Sincronizando…';
+async function loadLiveData(silent = false) {
+  if (!state.session?.idToken || state.loading) return;
+  state.loading = true;
+  if (!silent) $('statusText').textContent = 'Sincronizando…';
   try {
-    const url = `${DEFAULT_API_URL}?action=dashboard&idToken=${encodeURIComponent(state.session.idToken)}`;
+    const url = `${DEFAULT_API_URL}?action=dashboard&idToken=${encodeURIComponent(state.session.idToken)}&_t=${Date.now()}`;
     const res = await fetch(url, { method: 'GET', cache: 'no-store' });
     const json = await res.json();
     if (!json.ok) throw new Error(json.error || 'Respuesta inválida del servidor.');
@@ -156,18 +136,20 @@ async function loadLiveData() {
     const stamp = new Date(json.updatedAt || Date.now()).toLocaleString('es-EC', {
       hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit'
     });
-    $('statusText').textContent = `Bolivariano • Actualizado ${stamp}`;
-    $('lastSyncText').textContent = `Última sincronización: ${stamp}`;
+    $('statusText').textContent = `Bolivariano • En vivo ${stamp}`;
+    $('lastSyncText').textContent = `Última sync: ${stamp} (auto cada 60 s)`;
     populateCycles();
     renderAll();
   } catch (err) {
-    $('statusText').textContent = 'Error de conexión';
+    if (!silent) $('statusText').textContent = 'Error de conexión';
     if (/token|no autorizado|unauthorized|expirad/i.test(err.message)) {
       logout();
       showError(err.message);
-    } else {
+    } else if (!state.data) {
       $('txList').innerHTML = `<div class="empty-state">${escapeHtml(err.message)}</div>`;
     }
+  } finally {
+    state.loading = false;
   }
 }
 
@@ -191,6 +173,99 @@ function switchTab(target) {
   window.scrollTo({ top: 0, behavior: 'instant' });
 }
 
+function renderDonut(containerId, entries) {
+  const el = $(containerId);
+  const valid = entries.filter((e) => e.value > 0).sort((a, b) => b.value - a.value);
+  const total = valid.reduce((s, e) => s + e.value, 0);
+  if (!total) {
+    el.innerHTML = '<div class="empty-state" style="width:100%">Sin datos para este filtro.</div>';
+    return;
+  }
+  const r = 46;
+  const circ = 2 * Math.PI * r;
+  let offset = 0;
+  const circles = valid.map((e, i) => {
+    const frac = e.value / total;
+    const dash = Math.max(0.5, frac * circ);
+    const color = e.color || PALETTE[i % PALETTE.length];
+    const seg = `<circle cx="66" cy="66" r="${r}" fill="none" stroke="${color}" stroke-width="20" stroke-dasharray="${dash} ${circ}" stroke-dashoffset="${-offset}" transform="rotate(-90 66 66)"/>`;
+    offset += dash;
+    return seg;
+  }).join('');
+
+  const legend = valid.map((e, i) => {
+    const pct = Math.round((e.value / total) * 100);
+    const color = e.color || PALETTE[i % PALETTE.length];
+    return `
+      <div class="legend-row">
+        <div class="legend-left">
+          <span class="legend-swatch" style="background:${color}"></span>
+          <span class="legend-label">${escapeHtml(e.label)}</span>
+        </div>
+        <div class="legend-val">${money(e.value)}<span class="legend-pct">${pct}%</span></div>
+      </div>`;
+  }).join('');
+
+  el.innerHTML = `
+    <svg class="donut-svg" viewBox="0 0 132 132">
+      <circle cx="66" cy="66" r="${r}" fill="none" stroke="#f1f5f9" stroke-width="20"/>
+      ${circles}
+      <text x="66" y="63" text-anchor="middle" font-size="11" fill="#64748b" font-weight="600">Total</text>
+      <text x="66" y="79" text-anchor="middle" font-size="12.5" fill="#0f172a" font-weight="800">${money(total)}</text>
+    </svg>
+    <div class="donut-legend">${legend}</div>`;
+}
+
+function groupByCategory(list) {
+  const map = {};
+  list.forEach((tx) => {
+    const k = tx.clasificacion || 'Sin clasificar';
+    map[k] = (map[k] || 0) + Number(tx.montoTotal || 0);
+  });
+  return Object.entries(map).map(([label, value]) => ({ label, value }));
+}
+
+function openCatModal(tx) {
+  state.editingTx = tx;
+  const isIn = /ingreso/i.test(tx.flujo);
+  const cats = isIn
+    ? (state.data?.hector?.categoriasIngreso || ['Sueldo', 'Quincena', 'Transferencia recibida', 'Otros ingresos'])
+    : (state.data?.hector?.categoriasEgreso || ['Alimentación', 'Servicios básicos', 'Compras personales', 'Otros egresos']);
+
+  $('modalTxInfo').textContent = `${tx.concepto || tx.categoriaBanco} • ${money(tx.montoTotal)} (${tx.fecha} ${tx.hora || ''})`;
+  $('modalStatus').textContent = '';
+  $('modalCatGrid').innerHTML = cats.map((cat) =>
+    `<button type="button" class="cat-option ${cat === tx.clasificacion ? 'active' : ''}" data-cat="${escapeHtml(cat)}">${escapeHtml(cat)}</button>`
+  ).join('');
+  $('modalCatGrid').querySelectorAll('[data-cat]').forEach((btn) => {
+    btn.addEventListener('click', () => saveCategory(btn.dataset.cat));
+  });
+  $('catModal').classList.remove('hidden');
+}
+
+function closeCatModal() {
+  state.editingTx = null;
+  $('catModal').classList.add('hidden');
+}
+
+async function saveCategory(newCat) {
+  const tx = state.editingTx;
+  if (!tx) return;
+  $('modalStatus').textContent = 'Guardando en Google Sheets…';
+  try {
+    const url = `${DEFAULT_API_URL}?action=updateCategory&idToken=${encodeURIComponent(state.session.idToken)}&id=${encodeURIComponent(tx.id)}&category=${encodeURIComponent(newCat)}`;
+    const res = await fetch(url, { method: 'GET', cache: 'no-store' });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || 'No se pudo guardar.');
+    tx.clasificacion = newCat;
+    tx.clasificacionManual = true;
+    closeCatModal();
+    renderAll();
+  } catch (err) {
+    $('modalStatus').textContent = 'Error: ' + err.message;
+  }
+}
+
 function renderAll() {
   if (!state.data?.hector) return;
   const hec = state.data.hector;
@@ -201,22 +276,21 @@ function renderAll() {
   const movs = (hec.movimientos || []).filter((tx) => {
     if (cicloId !== 'ALL' && tx.cicloId !== cicloId) return false;
     if (q) {
-      const hay = `${tx.concepto} ${tx.categoria} ${tx.medio} ${tx.ordenante}`.toLowerCase();
+      const hay = `${tx.concepto} ${tx.clasificacion} ${tx.categoriaBanco} ${tx.medio} ${tx.ordenante}`.toLowerCase();
       if (!hay.includes(q)) return false;
     }
     return true;
   });
 
-  let ingresos = 0;
-  let egresos = 0;
-  movs.forEach((tx) => {
-    if (/ingreso/i.test(tx.flujo)) ingresos += Number(tx.montoTotal || 0);
-    else egresos += Number(tx.montoTotal || 0);
-  });
+  const ingresosList = movs.filter((tx) => /ingreso/i.test(tx.flujo));
+  const egresosList = movs.filter((tx) => !/ingreso/i.test(tx.flujo));
+  const ingresos = ingresosList.reduce((s, tx) => s + Number(tx.montoTotal || 0), 0);
+  const egresos = egresosList.reduce((s, tx) => s + Number(tx.montoTotal || 0), 0);
 
-  const saldoMes = cycleObj ? cycleObj.saldoFinalMes : (ingresos - egresos);
+  const saldoMes = cycleObj && !q ? cycleObj.saldoFinalMes : (ingresos - egresos);
   const saldoHist = cycleObj && cycleObj.saldoFinalHistorico !== null ? cycleObj.saldoFinalHistorico : hec.ultimoSaldo;
 
+  $('negBalanceWarn').classList.toggle('hidden', !((saldoHist || 0) < 0));
   $('kpiSaldoMes').textContent = money(saldoMes);
   $('kpiSaldoHistorico').textContent = money(saldoHist);
   $('kpiIngresos').textContent = money(ingresos);
@@ -224,20 +298,27 @@ function renderAll() {
 
   const pct = ingresos > 0 ? Math.min(100, Math.round((egresos / ingresos) * 100)) : 0;
   $('heroProgressBar').style.width = `${pct}%`;
-  $('heroProgressText').textContent = ingresos > 0
-    ? `${pct}% de tus ingresos del ciclo utilizados`
-    : 'Sin ingresos registrados en este filtro';
+  $('heroProgressText').textContent = ingresos > 0 ? `${pct}% de tus ingresos del ciclo utilizados` : 'Sin ingresos en este filtro';
+
+  $('chartCycleLabel').textContent = cycleObj ? cycleObj.label : 'Todos';
+  renderDonut('chartInOut', [
+    { label: 'Ingresos', value: ingresos, color: '#059669' },
+    { label: 'Egresos', value: egresos, color: '#e11d48' }
+  ]);
+  renderDonut('chartIngresos', groupByCategory(ingresosList));
+  renderDonut('chartEgresos', groupByCategory(egresosList));
 
   $('txCountLabel').textContent = `${movs.length} movs`;
   $('txList').innerHTML = movs.slice(0, 150).map((tx) => {
     const isIn = /ingreso/i.test(tx.flujo);
     const mesCls = (tx.saldoMes || 0) >= 0 ? 'mes-pos' : 'mes-neg';
     return `
-      <article class="tx-card">
+      <article class="tx-card clickable" data-tx-id="${escapeHtml(tx.id)}">
         <div class="tx-row-top">
           <div>
-            <div class="tx-title">${escapeHtml(tx.concepto || tx.categoria)}</div>
-            <div class="tx-sub">${escapeHtml(tx.fecha)} • ${escapeHtml(tx.categoria)} • ${escapeHtml(tx.medio)}</div>
+            <div class="tx-title">${escapeHtml(tx.concepto || tx.categoriaBanco)}</div>
+            <div class="tx-sub">${escapeHtml(tx.fecha)} ${escapeHtml(tx.hora || '')} • ${escapeHtml(tx.medio)}</div>
+            <span class="cat-chip ${isIn ? 'in' : ''} ${tx.clasificacionManual ? 'manual' : ''}">${escapeHtml(tx.clasificacion || 'Sin clasificar')}</span>
           </div>
           <div class="tx-amount ${isIn ? 'in' : 'out'}">${isIn ? '+' : '-'}${money(tx.montoTotal)}</div>
         </div>
@@ -247,6 +328,13 @@ function renderAll() {
         </div>
       </article>`;
   }).join('') || '<div class="empty-state">Sin movimientos para este filtro.</div>';
+
+  $('txList').querySelectorAll('[data-tx-id]').forEach((card) => {
+    card.addEventListener('click', () => {
+      const tx = (hec.movimientos || []).find((m) => m.id === card.dataset.txId);
+      if (tx) openCatModal(tx);
+    });
+  });
 
   const ciclos = hec.ciclos || [];
   $('cyclesCountLabel').textContent = `${ciclos.length} ciclos`;
@@ -268,7 +356,7 @@ function renderAll() {
       </article>`;
   }).join('') || '<div class="empty-state">Sin ciclos detectados.</div>';
 
-  document.querySelectorAll('[data-cycle-id]').forEach((card) => {
+  $('cyclesList').querySelectorAll('[data-cycle-id]').forEach((card) => {
     card.addEventListener('click', () => {
       $('filterCycle').value = card.dataset.cycleId;
       switchTab('resumen');
@@ -317,11 +405,13 @@ function registerServiceWorker() {
 
 function bindEvents() {
   $('btnGoogleLogin').addEventListener('click', triggerGoogleSignIn);
-  $('btnRefresh').addEventListener('click', loadLiveData);
-  $('btnSyncNow').addEventListener('click', loadLiveData);
+  $('btnRefresh').addEventListener('click', () => loadLiveData(false));
+  $('btnSyncNow').addEventListener('click', () => loadLiveData(false));
   $('btnLogout').addEventListener('click', logout);
   $('filterCycle').addEventListener('change', renderAll);
   $('filterSearch').addEventListener('input', renderAll);
+  $('btnCloseModal').addEventListener('click', closeCatModal);
+  $('catModal').addEventListener('click', (e) => { if (e.target === $('catModal')) closeCatModal(); });
   $('btnCheckUpdate').addEventListener('click', async () => {
     if (state.swReg) await state.swReg.update();
     await checkRemoteVersion();
@@ -333,6 +423,17 @@ function bindEvents() {
   document.querySelectorAll('.nav-btn').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.tab));
   });
+
+  // Auto-actualización en vivo sin tocar botones
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && state.session?.idToken) loadLiveData(true);
+  });
+  window.addEventListener('focus', () => {
+    if (state.session?.idToken) loadLiveData(true);
+  });
+  setInterval(() => {
+    if (!document.hidden && state.session?.idToken) loadLiveData(true);
+  }, AUTO_REFRESH_MS);
 
   window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
@@ -360,6 +461,6 @@ function bindEvents() {
   setInterval(checkRemoteVersion, 5 * 60 * 1000);
   if (state.session?.idToken) {
     enterApp();
-    loadLiveData();
+    loadLiveData(false);
   }
 })();
