@@ -1,4 +1,4 @@
-const APP_VERSION = '2.1.0';
+const APP_VERSION = '2.1.1';
 const AUTO_REFRESH_MS = 60 * 1000;
 
 const DEFAULT_API_URL =
@@ -155,14 +155,20 @@ async function loadLiveData(silent = false) {
 
 function populateCycles() {
   const sel = $('filterCycle');
+  const selG = $('filterCycleGraficos');
   const prev = sel.value;
   const ciclos = state.data?.hector?.ciclos || [];
-  sel.innerHTML =
+  const html =
     ciclos.map((c) =>
       `<option value="${escapeHtml(c.id)}">Ciclo ${escapeHtml(c.label)} (${escapeHtml(c.inicio)} → ${escapeHtml(c.fin)})</option>`
     ).join('') +
     '<option value="ALL">Todos los movimientos</option>';
-  if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
+  sel.innerHTML = html;
+  if (selG) selG.innerHTML = html;
+  if (prev && [...sel.options].some((o) => o.value === prev)) {
+    sel.value = prev;
+    if (selG) selG.value = prev;
+  }
 }
 
 function switchTab(target) {
@@ -359,6 +365,7 @@ function renderAll() {
   $('cyclesList').querySelectorAll('[data-cycle-id]').forEach((card) => {
     card.addEventListener('click', () => {
       $('filterCycle').value = card.dataset.cycleId;
+      if ($('filterCycleGraficos')) $('filterCycleGraficos').value = card.dataset.cycleId;
       switchTab('resumen');
       renderAll();
     });
@@ -408,7 +415,17 @@ function bindEvents() {
   $('btnRefresh').addEventListener('click', () => loadLiveData(false));
   $('btnSyncNow').addEventListener('click', () => loadLiveData(false));
   $('btnLogout').addEventListener('click', logout);
-  $('filterCycle').addEventListener('change', renderAll);
+  $('filterCycle').addEventListener('change', () => {
+    const selG = $('filterCycleGraficos');
+    if (selG) selG.value = $('filterCycle').value;
+    renderAll();
+  });
+  if ($('filterCycleGraficos')) {
+    $('filterCycleGraficos').addEventListener('change', () => {
+      $('filterCycle').value = $('filterCycleGraficos').value;
+      renderAll();
+    });
+  }
   $('filterSearch').addEventListener('input', renderAll);
   $('btnCloseModal').addEventListener('click', closeCatModal);
   $('catModal').addEventListener('click', (e) => { if (e.target === $('catModal')) closeCatModal(); });
